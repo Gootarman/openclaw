@@ -167,6 +167,14 @@ describe("runWithModelFallback", () => {
     });
   });
 
+  it("falls back on insufficient_quota billing errors", async () => {
+    await expectFallsBackToHaiku({
+      provider: "openai",
+      model: "gpt-4.1-mini",
+      firstError: new Error("Error: insufficient_quota"),
+    });
+  });
+
   it("falls back on credential validation errors", async () => {
     await expectFallsBackToHaiku({
       provider: "anthropic",
