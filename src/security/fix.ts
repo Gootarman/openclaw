@@ -400,9 +400,7 @@ async function chmodCronState(params: {
   params.actions.push(await params.applyPerms({ path: jobsPath, mode: 0o600, require: "file" }));
 
   const jobsBakPath = path.join(cronDir, "jobs.json.bak");
-  params.actions.push(
-    await params.applyPerms({ path: jobsBakPath, mode: 0o600, require: "file" }),
-  );
+  params.actions.push(await params.applyPerms({ path: jobsBakPath, mode: 0o600, require: "file" }));
 
   const runsDir = path.join(cronDir, "runs");
   params.actions.push(await params.applyPerms({ path: runsDir, mode: 0o700, require: "dir" }));
