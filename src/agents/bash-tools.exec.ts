@@ -1,16 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AgentTool, AgentToolResult } from "@mariozechner/pi-agent-core";
+import { routeReply } from "../auto-reply/reply/route-reply.js";
+import { loadCombinedSessionStoreForGateway } from "../gateway/session-utils.js";
 import { type ExecHost, maxAsk, minSecurity, resolveSafeBins } from "../infra/exec-approvals.js";
 import { getTrustedSafeBinDirs } from "../infra/exec-safe-bin-trust.js";
-import { runRubberBandCheck } from "../security/rubberband.js";
 import {
   getShellPathFromLoginShell,
   resolveShellEnvFallbackTimeoutMs,
 } from "../infra/shell-env.js";
-import { logWarn } from "../logger.js";
-import { logInfo } from "../logger.js";
+import { logWarn, logInfo } from "../logger.js";
 import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "../routing/session-key.js";
+import { runRubberBandCheck } from "../security/rubberband.js";
 import { markBackgrounded } from "./bash-process-registry.js";
 import { processGatewayAllowlist } from "./bash-tools.exec-host-gateway.js";
 import { executeNodeHostCommand } from "./bash-tools.exec-host-node.js";
@@ -27,6 +28,7 @@ import {
   renderExecHostLabel,
   resolveApprovalRunningNoticeMs,
   runExecProcess,
+  emitExecSystemEvent,
   execSchema,
   validateHostEnv,
 } from "./bash-tools.exec-runtime.js";
@@ -46,22 +48,12 @@ import {
 } from "./bash-tools.shared.js";
 import { assertSandboxPath } from "./sandbox-paths.js";
 
-export type RubberBandDefaults = {
-  enabled?: boolean;
-  mode?: "block" | "alert" | "log" | "off" | "shadow";
-  thresholds?: {
-    alert?: number;
-    block?: number;
-  };
-  allowedDestinations?: string[];
-  notifyChannel?: boolean;
-};
-
 export type { BashSandboxConfig } from "./bash-tools.shared.js";
 export type {
   ExecElevatedDefaults,
   ExecToolDefaults,
   ExecToolDetails,
+  RubberBandDefaults,
 } from "./bash-tools.exec-types.js";
 
 function extractScriptTargetFromCommand(
