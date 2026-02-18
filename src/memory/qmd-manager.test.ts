@@ -1132,7 +1132,6 @@ describe("QmdMemoryManager", () => {
     await manager.sync({ reason: "manual" });
     expect(writeFileSpy.mock.calls.length).toBe(firstExportWrites);
 
-    await new Promise((resolve) => setTimeout(resolve, 5));
     await fs.writeFile(
       resetSessionFile,
       '{"type":"message","message":{"role":"assistant","content":"follow-up update"}}\n',
