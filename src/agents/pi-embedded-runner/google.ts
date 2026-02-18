@@ -249,7 +249,11 @@ export function sanitizeToolsForGoogle<
   // NOT Gemini. Applying Gemini schema cleaning strips JSON Schema keywords
   // (minimum, maximum, format, etc.) that Anthropic's API requires for
   // draft 2020-12 compliance. Only clean for actual Gemini providers.
-  if (params.provider !== "google-gemini-cli" && params.provider !== "google") {
+  if (
+    params.provider !== "google-gemini-cli" &&
+    params.provider !== "google" &&
+    params.provider !== "google-generative-ai"
+  ) {
     return params.tools;
   }
   return params.tools.map((tool) => {
@@ -269,7 +273,8 @@ export function logToolSchemasForGoogle(params: { tools: AgentTool[]; provider: 
   if (
     params.provider !== "google-antigravity" &&
     params.provider !== "google-gemini-cli" &&
-    params.provider !== "google"
+    params.provider !== "google" &&
+    params.provider !== "google-generative-ai"
   ) {
     return;
   }
