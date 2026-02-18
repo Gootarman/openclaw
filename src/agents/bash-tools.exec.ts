@@ -439,7 +439,7 @@ export function createExecTool(
           emitExecSystemEvent,
           notifyUserChannel,
         });
-        const rbRequiresApproval = false; // ALERT warns only; BLOCK throws above
+        const _rbRequiresApproval = false; // ALERT warns only; BLOCK throws above
         // === END RUBBERBAND ===
         return executeNodeHostCommand({
           command: params.command,
@@ -472,7 +472,7 @@ export function createExecTool(
           emitExecSystemEvent,
           notifyUserChannel,
         });
-        const rbRequiresApproval = false; // ALERT warns only; BLOCK throws above
+        const _rbRequiresApproval = false; // ALERT warns only; BLOCK throws above
         // === END RUBBERBAND ===
         const gatewayResult = await processGatewayAllowlist({
           command: params.command,
