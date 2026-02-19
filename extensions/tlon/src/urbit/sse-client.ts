@@ -317,7 +317,24 @@ export class UrbitSSEClient {
     );
   }
 
-  async attemptReconnect() {
+  // Two separate reconnection limits are maintained intentionally:
+  // - MAX_RECONNECT_DEPTH (50): a safety guard against unbounded call-stack growth during
+  //   rapid synchronous failures (e.g. connect() throws immediately every time). Without
+  //   this limit a tight retry loop would overflow the stack before maxReconnectAttempts
+  //   is ever reached.
+  // - maxReconnectAttempts (default 10): the user-facing policy limit on how many total
+  //   reconnection attempts are made under normal backoff conditions.
+  private static readonly MAX_RECONNECT_DEPTH = 50;
+
+  async attemptReconnect(depth = 0) {
+    if (depth >= UrbitSSEClient.MAX_RECONNECT_DEPTH) {
+      this.logger.error?.(
+        `[SSE] Recursive reconnect depth limit (${UrbitSSEClient.MAX_RECONNECT_DEPTH}) exceeded. Closing.`,
+      );
+      await this.close();
+      return;
+    }
+
     if (this.aborted || !this.autoReconnect) {
       this.logger.log?.("[SSE] Reconnection aborted or disabled");
       return;
@@ -354,7 +371,7 @@ export class UrbitSSEClient {
       this.logger.log?.("[SSE] Reconnection successful!");
     } catch (error) {
       this.logger.error?.(`[SSE] Reconnection failed: ${String(error)}`);
-      await this.attemptReconnect();
+      await this.attemptReconnect(depth + 1);
     }
   }
 
