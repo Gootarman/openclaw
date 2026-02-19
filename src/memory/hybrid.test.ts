@@ -11,10 +11,14 @@ describe("memory hybrid helpers", () => {
   });
 
   it("bm25RankToScore is monotonic and clamped", () => {
-    expect(bm25RankToScore(0)).toBeCloseTo(1);
-    expect(bm25RankToScore(1)).toBeCloseTo(0.5);
-    expect(bm25RankToScore(10)).toBeLessThan(bm25RankToScore(1));
-    expect(bm25RankToScore(-100)).toBeCloseTo(1);
+    // BM25 ranks from SQLite FTS5 are negative: more negative = better match.
+    // The function negates the rank before normalising so that valid BM25
+    // scores (negative) produce values in (0, 1) and positive / zero inputs
+    // clamp to the maximum score of 1.
+    expect(bm25RankToScore(0)).toBeCloseTo(1); // rank 0: no match, normalised 0 → score 1
+    expect(bm25RankToScore(-1)).toBeCloseTo(0.5); // rank -1: normalised 1 → 1/(1+1) = 0.5
+    expect(bm25RankToScore(-10)).toBeLessThan(bm25RankToScore(-1)); // stronger rank → lower score
+    expect(bm25RankToScore(100)).toBeCloseTo(1); // positive rank: clamped to 0 → score 1
   });
 
   it("mergeHybridResults unions by id and combines weighted scores", async () => {
