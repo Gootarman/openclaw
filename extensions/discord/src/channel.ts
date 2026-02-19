@@ -107,9 +107,16 @@ export const discordPlugin: ChannelPlugin<ResolvedDiscordAccount> = {
       ),
     formatAllowFrom: ({ allowFrom }) =>
       allowFrom
-        .map((entry) => String(entry).trim())
-        .filter(Boolean)
-        .map((entry) => entry.toLowerCase()),
+        .map((entry) =>
+          String(entry)
+            .trim()
+            .replace(/^<@!?/, "")
+            .replace(/>$/, "")
+            .replace(/^(discord|user|pk):/i, "")
+            .trim()
+            .toLowerCase(),
+        )
+        .filter(Boolean),
   },
   security: {
     resolveDmPolicy: ({ cfg, accountId, account }) => {
