@@ -274,7 +274,13 @@ export async function runEmbeddedPiAgent(
         params.config,
       );
       if (!model) {
-        throw new Error(error ?? `Unknown model: ${provider}/${modelId}`);
+        // Throw FailoverError (not plain Error) so runWithModelFallback can
+        // cascade to the next configured fallback instead of crashing. (#21107)
+        throw new FailoverError(error ?? `Unknown model: ${provider}/${modelId}`, {
+          reason: "format",
+          provider,
+          model: modelId,
+        });
       }
 
       const ctxInfo = resolveContextWindowInfo({
