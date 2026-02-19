@@ -51,6 +51,8 @@ describe("signal event handler typing + read receipts", () => {
         historyLimit: 0,
         groupHistories: new Map(),
         sendReadReceipts: true,
+        injectLinkPreviews: true,
+        preserveTextStyles: true,
       }),
     );
 
@@ -62,7 +64,7 @@ describe("signal event handler typing + read receipts", () => {
       }),
     );
 
-    expect(sendTypingMock).toHaveBeenCalledWith("signal:+15550001111", expect.any(Object));
+    expect(sendTypingMock).toHaveBeenCalledWith("+15550001111", expect.any(Object));
     expect(sendReadReceiptMock).toHaveBeenCalledWith(
       "signal:+15550001111",
       1700000000000,
