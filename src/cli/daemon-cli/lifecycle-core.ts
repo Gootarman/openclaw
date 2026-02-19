@@ -230,7 +230,7 @@ export async function runServiceStop(params: {
   emit({
     ok: true,
     result: "stopped",
-    service: buildDaemonServiceSnapshot(params.service, stopped),
+    service: buildDaemonServiceSnapshot(params.service, !stopped),
   });
 }
 
