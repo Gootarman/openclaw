@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CronService } from "./service.js";
-import { DEFAULT_TOP_OF_HOUR_STAGGER_MS } from "./stagger.js";
 import { loadCronStore } from "./store.js";
 
 const noopLogger = {
@@ -144,7 +143,9 @@ describe("cron store migration", () => {
     expect(schedule.anchorMs).toBe(createdAtMs);
   });
 
-  it("adds default staggerMs to legacy recurring top-of-hour cron schedules", async () => {
+  it("does not add staggerMs to legacy step-hour cron schedules", async () => {
+    // With strict equality, */2 in the hour field is not a top-of-hour pattern;
+    // only a bare * qualifies. These schedules should not receive a default staggerMs.
     const createdAtMs = 1_700_000_000_000;
     const migrated = await migrateLegacyJob(
       makeLegacyJob({
@@ -157,10 +158,12 @@ describe("cron store migration", () => {
     );
     const schedule = migrated.schedule as Record<string, unknown>;
     expect(schedule.kind).toBe("cron");
-    expect(schedule.staggerMs).toBe(DEFAULT_TOP_OF_HOUR_STAGGER_MS);
+    expect(schedule.staggerMs).toBeUndefined();
   });
 
-  it("adds default staggerMs to legacy 6-field top-of-hour cron schedules", async () => {
+  it("does not add staggerMs to legacy 6-field step-hour cron schedules", async () => {
+    // With strict equality, */3 in the hour field is not a top-of-hour pattern;
+    // only a bare * qualifies. These schedules should not receive a default staggerMs.
     const createdAtMs = 1_700_000_000_000;
     const migrated = await migrateLegacyJob(
       makeLegacyJob({
@@ -173,7 +176,7 @@ describe("cron store migration", () => {
     );
     const schedule = migrated.schedule as Record<string, unknown>;
     expect(schedule.kind).toBe("cron");
-    expect(schedule.staggerMs).toBe(DEFAULT_TOP_OF_HOUR_STAGGER_MS);
+    expect(schedule.staggerMs).toBeUndefined();
   });
 
   it("removes invalid legacy staggerMs from non top-of-hour cron schedules", async () => {
