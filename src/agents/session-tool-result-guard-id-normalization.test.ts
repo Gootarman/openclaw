@@ -119,4 +119,26 @@ describe("tool call ID normalization at write time (#21178)", () => {
     expect(assistantBlock.id).toBe("toolu01XYZ");
     expect(toolResult.toolCallId).toBe("toolu01XYZ");
   });
+
+  it("preserves alphanumeric IDs without modification on toolResult messages", () => {
+    const sm = SessionManager.inMemory();
+    installSessionToolResultGuard(sm);
+
+    sm.appendMessage(
+      asAppendMessage({
+        role: "assistant",
+        content: [{ type: "toolCall", id: "abc123DEF", name: "fn", arguments: {} }],
+      }),
+    );
+    sm.appendMessage(
+      asAppendMessage({
+        role: "user",
+        content: [{ type: "toolResult", toolCallId: "abc123DEF", content: [] }],
+      }),
+    );
+
+    const messages = getPersistedMessages(sm);
+    const toolResult = messages[1] as { toolCallId?: string };
+    expect(toolResult.toolCallId).toBe("abc123DEF");
+  });
 });
