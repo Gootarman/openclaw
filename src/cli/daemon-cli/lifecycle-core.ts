@@ -223,7 +223,7 @@ export async function runServiceStop(params: {
 
   let stopped = false;
   try {
-    stopped = await params.service.isLoaded({ env: process.env });
+    stopped = !(await params.service.isLoaded({ env: process.env }));
   } catch {
     stopped = false;
   }
