@@ -505,6 +505,10 @@ export async function rotateDeviceToken(params: {
     const requestedScopes = normalizeDeviceAuthScopes(
       params.scopes ?? existing?.scopes ?? device.scopes,
     );
+    const allowedScopes = normalizeDeviceAuthScopes(device.scopes ?? existing?.scopes);
+    if (!scopesAllow(requestedScopes, allowedScopes)) {
+      return null;
+    }
     const now = Date.now();
     const next = buildDeviceAuthToken({
       role,
