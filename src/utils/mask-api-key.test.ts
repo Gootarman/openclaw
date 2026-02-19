@@ -12,5 +12,4 @@ describe("maskApiKey", () => {
     expect(maskApiKey(" short ")).toBe("shor****");
     expect(maskApiKey("1234567890abcdefghijklmnop")).toBe("1234****");
   });
-
 });
