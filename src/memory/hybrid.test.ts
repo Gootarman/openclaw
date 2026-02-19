@@ -5,8 +5,10 @@ describe("memory hybrid helpers", () => {
   it("buildFtsQuery tokenizes and AND-joins", () => {
     expect(buildFtsQuery("hello world")).toBe('"hello" AND "world"');
     expect(buildFtsQuery("FOO_bar baz-1")).toBe('"FOO_bar" AND "baz" AND "1"');
-    expect(buildFtsQuery("金银价格")).toBe('"金银价格"');
-    expect(buildFtsQuery("価格 2026年")).toBe('"価格" AND "2026年"');
+    expect(buildFtsQuery("金银价格")).toBe('"金" AND "银" AND "价" AND "格"');
+    expect(buildFtsQuery("今日は天気")).toBe('"今" AND "日" AND "は" AND "天" AND "気"');
+    expect(buildFtsQuery("hello 世界")).toBe('"hello" AND "世" AND "界"');
+    expect(buildFtsQuery("価格 2026年")).toBe('"価" AND "格" AND "2026年"');
     expect(buildFtsQuery("   ")).toBeNull();
   });
 
