@@ -319,6 +319,11 @@ export async function resolveMedia(
       url,
       fetchImpl,
       filePathHint: filePath,
+      // When a proxy is in use, DNS resolution runs locally and may return a private IP
+      // (e.g. in countries where Telegram is blocked and the proxy spoofs DNS).
+      // api.telegram.org is a known external domain; allowlist it so the SSRF guard
+      // does not reject the resolved address when a proxy fetch is configured. (#20891)
+      ssrfPolicy: { allowedHostnames: ["api.telegram.org"] },
     });
     const originalName = fetched.fileName ?? filePath;
     return saveMediaBuffer(fetched.buffer, fetched.contentType, "inbound", maxBytes, originalName);
