@@ -7,7 +7,7 @@ import { baileys, getLastSocket, resetBaileysMocks, resetLoadConfigMock } from "
 
 const { createWaSocket, formatError, logWebSelfId, waitForWaConnection } =
   await import("./session.js");
-const useMultiFileAuthStateMock = vi.mocked(baileys.useMultiFileAuthState);
+let useMultiFileAuthStateMock = vi.mocked(baileys.useMultiFileAuthState);
 
 async function flushCredsUpdate() {
   await new Promise<void>((resolve) => setImmediate(resolve));
@@ -59,6 +59,7 @@ describe("web session", () => {
     vi.clearAllMocks();
     resetBaileysMocks();
     resetLoadConfigMock();
+    useMultiFileAuthStateMock = vi.mocked(baileys.useMultiFileAuthState);
   });
 
   afterEach(() => {
