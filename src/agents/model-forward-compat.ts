@@ -15,9 +15,7 @@ const ZAI_GLM5_MODEL_ID = "glm-5";
 const ZAI_GLM5_TEMPLATE_MODEL_IDS = ["glm-4.7"] as const;
 
 const GOOGLE_GEMINI_31_PRO_MODEL_ID = "gemini-3.1-pro";
-const GOOGLE_GEMINI_31_FLASH_MODEL_ID = "gemini-3.1-flash";
 const GOOGLE_GEMINI_3_PRO_TEMPLATE_ID = "gemini-3-pro-preview";
-const GOOGLE_GEMINI_3_FLASH_TEMPLATE_ID = "gemini-3-flash-preview";
 
 const ANTIGRAVITY_OPUS_46_MODEL_ID = "claude-opus-4-6";
 const ANTIGRAVITY_OPUS_46_DOT_MODEL_ID = "claude-opus-4.6";
@@ -202,13 +200,13 @@ function resolveGoogleGemini31ForwardCompatModel(
 
   const trimmedModelId = modelId.trim();
   const lower = trimmedModelId.toLowerCase();
-  
+
   // Check for gemini-3.1-pro variants
-  if (
-    lower === "gemini-3.1-pro-preview" ||
-    lower.startsWith(GOOGLE_GEMINI_31_PRO_MODEL_ID)
-  ) {
-    const template = modelRegistry.find(normalizedProvider, GOOGLE_GEMINI_3_PRO_TEMPLATE_ID) as Model<Api> | null;
+  if (lower === "gemini-3.1-pro-preview" || lower.startsWith(GOOGLE_GEMINI_31_PRO_MODEL_ID)) {
+    const template = modelRegistry.find(
+      normalizedProvider,
+      GOOGLE_GEMINI_3_PRO_TEMPLATE_ID,
+    ) as Model<Api> | null;
     if (template) {
       return normalizeModelCompat({
         ...template,
@@ -221,11 +219,11 @@ function resolveGoogleGemini31ForwardCompatModel(
   }
 
   // Check for gemini-3.1-flash variants
-  if (
-    lower === "gemini-3.1-flash-preview" ||
-    lower.startsWith(GOOGLE_GEMINI_31_FLASH_MODEL_ID)
-  ) {
-    const template = modelRegistry.find(normalizedProvider, GOOGLE_GEMINI_3_FLASH_TEMPLATE_ID) as Model<Api> | null;
+  if (lower === "gemini-3.1-flash-preview" || lower.startsWith(GOOGLE_GEMINI_31_FLASH_MODEL_ID)) {
+    const template = modelRegistry.find(
+      normalizedProvider,
+      GOOGLE_GEMINI_3_FLASH_TEMPLATE_ID,
+    ) as Model<Api> | null;
     if (template) {
       return normalizeModelCompat({
         ...template,
