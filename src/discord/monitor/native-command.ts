@@ -218,7 +218,7 @@ async function safeDiscordInteractionCall<T>(
     return await fn();
   } catch (error) {
     if (isDiscordUnknownInteraction(error)) {
-      console.warn(`discord: ${label} skipped (interaction expired)`);
+      logVerbose(`discord: ${label} skipped (interaction expired)`);
       return null;
     }
     throw error;
@@ -1523,7 +1523,7 @@ async function dispatchDiscordCommandInteraction(params: {
           });
         } catch (error) {
           if (isDiscordUnknownInteraction(error)) {
-            console.warn("discord: interaction reply skipped (interaction expired)");
+            logVerbose("discord: interaction reply skipped (interaction expired)");
             return;
           }
           throw error;
