@@ -220,6 +220,23 @@ describe("applyCustomApiConfig", () => {
       }),
     ).toThrow("Custom provider ID must include letters, numbers, or hyphens.");
   });
+
+  it("defaults custom API model context window to 16_000", () => {
+    const result = applyCustomApiConfig({
+      config: {},
+      baseUrl: "https://llm.example.com/v1",
+      modelId: "foo-large",
+      compatibility: "openai",
+    });
+    const providers = result.config.models?.providers ?? {};
+    const provider = Object.values(providers).find((entry) =>
+      (entry?.models ?? []).some((model) => model.id === "foo-large"),
+    );
+    const model = provider?.models?.find((candidate) => candidate.id === "foo-large");
+
+    expect(model?.contextWindow).toBe(16_000);
+    expect(model?.maxTokens).toBe(4096);
+  });
 });
 
 describe("parseNonInteractiveCustomApiFlags", () => {
