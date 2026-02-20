@@ -218,21 +218,6 @@ function resolveGoogleGemini31ForwardCompatModel(
     }
   }
 
-  // Check for gemini-3.1-flash variants
-  if (lower === "gemini-3.1-flash-preview" || lower.startsWith(GOOGLE_GEMINI_31_FLASH_MODEL_ID)) {
-    const template = modelRegistry.find(
-      normalizedProvider,
-      GOOGLE_GEMINI_3_FLASH_TEMPLATE_ID,
-    ) as Model<Api> | null;
-    if (template) {
-      return normalizeModelCompat({
-        ...template,
-        id: trimmedModelId,
-        name: trimmedModelId,
-      } as Model<Api>);
-    }
-  }
-
   return undefined;
 }
 
