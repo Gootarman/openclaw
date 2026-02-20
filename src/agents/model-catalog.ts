@@ -33,23 +33,36 @@ const OPENAI_CODEX_GPT53_SPARK_MODEL_ID = "gpt-5.3-codex-spark";
 
 const GOOGLE_PROVIDER = "google";
 const GEMINI_31_PRO_PREVIEW_ID = "gemini-3.1-pro-preview";
+const GEMINI_31_FLASH_PREVIEW_ID = "gemini-3.1-flash-preview";
 
 function applyGemini31PreviewFallback(models: ModelCatalogEntry[]): void {
-  const hasIt = models.some(
+  const hasPro = models.some(
     (entry) => entry.provider === GOOGLE_PROVIDER && entry.id === GEMINI_31_PRO_PREVIEW_ID,
   );
-  if (hasIt) {
-    return;
+  if (!hasPro) {
+    models.push({
+      id: GEMINI_31_PRO_PREVIEW_ID,
+      name: "Gemini 3.1 Pro Preview",
+      provider: GOOGLE_PROVIDER,
+      contextWindow: 2000000,
+      reasoning: true,
+      input: ["text", "image"],
+    });
   }
 
-  models.push({
-    id: GEMINI_31_PRO_PREVIEW_ID,
-    name: "Gemini 3.1 Pro Preview",
-    provider: GOOGLE_PROVIDER,
-    contextWindow: 2000000,
-    reasoning: true,
-    input: ["text", "image"],
-  });
+  const hasFlash = models.some(
+    (entry) => entry.provider === GOOGLE_PROVIDER && entry.id === GEMINI_31_FLASH_PREVIEW_ID,
+  );
+  if (!hasFlash) {
+    models.push({
+      id: GEMINI_31_FLASH_PREVIEW_ID,
+      name: "Gemini 3.1 Flash Preview",
+      provider: GOOGLE_PROVIDER,
+      contextWindow: 2000000,
+      reasoning: true,
+      input: ["text", "image"],
+    });
+  }
 }
 
 function applyOpenAICodexSparkFallback(models: ModelCatalogEntry[]): void {
