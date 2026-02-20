@@ -40,8 +40,8 @@ import { resolveCommandAuthorizedFromAuthorizers } from "../../channels/command-
 import { createReplyPrefixOptions } from "../../channels/reply-prefix.js";
 import type { OpenClawConfig, loadConfig } from "../../config/config.js";
 import { loadSessionStore, resolveStorePath } from "../../config/sessions.js";
+import { logVerbose } from "../../globals.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
-import { withTimeout } from "../../node-host/with-timeout.js";
 import { buildPairingReply } from "../../pairing/pairing-messages.js";
 import {
   readChannelAllowFromStore,
@@ -49,6 +49,8 @@ import {
 } from "../../pairing/pairing-store.js";
 import { resolveAgentRoute } from "../../routing/resolve-route.js";
 import { buildUntrustedChannelMetadata } from "../../security/channel-metadata.js";
+import { chunkItems } from "../../utils/chunk-items.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 import { loadWebMedia } from "../../web/media.js";
 import { chunkDiscordTextWithMode } from "../chunk.js";
 import {
@@ -797,38 +799,44 @@ async function handleDiscordModelPickerInteraction(
       return;
     }
 
-    let dispatchTimedOut = false;
     try {
       await withTimeout(
-        async () =>
-          await dispatchDiscordCommandInteraction({
-            interaction,
-            prompt: selectionCommand.prompt,
-            command: selectionCommand.command,
-            commandArgs: selectionCommand.args,
-            cfg: ctx.cfg,
-            discordConfig: ctx.discordConfig,
-            accountId: ctx.accountId,
-            sessionPrefix: ctx.sessionPrefix,
-            preferFollowUp: true,
-            suppressReplies: true,
-          }),
+        dispatchDiscordCommandInteraction({
+          interaction,
+          prompt: selectionCommand.prompt,
+          command: selectionCommand.command,
+          commandArgs: selectionCommand.args,
+          cfg: ctx.cfg,
+          discordConfig: ctx.discordConfig,
+          accountId: ctx.accountId,
+          sessionPrefix: ctx.sessionPrefix,
+          preferFollowUp: true,
+          suppressReplies: true,
+        }),
         12000,
       );
     } catch (error) {
       if (error instanceof Error && error.message === "timeout") {
-        dispatchTimedOut = true;
-      } else {
         await safeDiscordInteractionCall("model picker follow-up", () =>
           interaction.followUp({
             ...buildDiscordModelPickerNoticePayload(
-              `❌ Failed to apply ${resolvedModelRef}. Try /model ${resolvedModelRef} directly.`,
+              `⏳ Model change to ${resolvedModelRef} is still processing. Check /status in a few seconds.`,
             ),
             ephemeral: true,
           }),
         );
         return;
       }
+
+      await safeDiscordInteractionCall("model picker follow-up", () =>
+        interaction.followUp({
+          ...buildDiscordModelPickerNoticePayload(
+            `❌ Failed to apply ${resolvedModelRef}. Try /model ${resolvedModelRef} directly.`,
+          ),
+          ephemeral: true,
+        }),
+      );
+      return;
     }
 
     const effectiveModelRef = resolveDiscordModelPickerCurrentModel({
@@ -838,8 +846,8 @@ async function handleDiscordModelPickerInteraction(
     });
     const persisted = effectiveModelRef === resolvedModelRef;
 
-    if (!persisted && !dispatchTimedOut) {
-      console.warn(
+    if (!persisted) {
+      logVerbose(
         `discord: model picker override mismatch — expected ${resolvedModelRef} but read ${effectiveModelRef} from session key ${route.sessionKey}`,
       );
     }
@@ -857,9 +865,7 @@ async function handleDiscordModelPickerInteraction(
         ...buildDiscordModelPickerNoticePayload(
           persisted
             ? `✅ Model set to ${resolvedModelRef}.`
-            : dispatchTimedOut
-              ? `⏳ Model change to ${resolvedModelRef} is still processing. Check /status in a few seconds.`
-              : `⚠️ Tried to set ${resolvedModelRef}, but current model is ${effectiveModelRef}.`,
+            : `⚠️ Tried to set ${resolvedModelRef}, but current model is ${effectiveModelRef}.`,
         ),
         ephemeral: true,
       }),
@@ -1031,17 +1037,6 @@ export function createDiscordModelPickerFallbackSelect(
   params: DiscordModelPickerContext,
 ): StringSelectMenu {
   return new DiscordModelPickerFallbackSelect(params);
-}
-
-function chunkItems<T>(items: T[], size: number): T[][] {
-  if (size <= 0) {
-    return [items];
-  }
-  const rows: T[][] = [];
-  for (let index = 0; index < items.length; index += size) {
-    rows.push(items.slice(index, index + size));
-  }
-  return rows;
 }
 
 function buildDiscordCommandArgMenu(params: {
