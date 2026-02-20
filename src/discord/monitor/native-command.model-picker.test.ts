@@ -151,7 +151,7 @@ describe("Discord model picker interactions", () => {
 
     vi.spyOn(modelPickerModule, "loadDiscordModelPickerData").mockResolvedValue(pickerData);
     vi.spyOn(commandRegistryModule, "findCommandByNativeName").mockImplementation((name) =>
-      name === "model" ? modelCommand : null,
+      name === "model" ? modelCommand : undefined,
     );
     vi.spyOn(commandRegistryModule, "listChatCommands").mockReturnValue([modelCommand]);
     vi.spyOn(commandRegistryModule, "resolveCommandArgMenu").mockReturnValue(null);

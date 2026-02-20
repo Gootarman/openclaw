@@ -800,18 +800,19 @@ async function handleDiscordModelPickerInteraction(
     let dispatchTimedOut = false;
     try {
       await withTimeout(
-        dispatchDiscordCommandInteraction({
-          interaction,
-          prompt: selectionCommand.prompt,
-          command: selectionCommand.command,
-          commandArgs: selectionCommand.args,
-          cfg: ctx.cfg,
-          discordConfig: ctx.discordConfig,
-          accountId: ctx.accountId,
-          sessionPrefix: ctx.sessionPrefix,
-          preferFollowUp: true,
-          suppressReplies: true,
-        }),
+        async () =>
+          await dispatchDiscordCommandInteraction({
+            interaction,
+            prompt: selectionCommand.prompt,
+            command: selectionCommand.command,
+            commandArgs: selectionCommand.args,
+            cfg: ctx.cfg,
+            discordConfig: ctx.discordConfig,
+            accountId: ctx.accountId,
+            sessionPrefix: ctx.sessionPrefix,
+            preferFollowUp: true,
+            suppressReplies: true,
+          }),
         12000,
       );
     } catch (error) {
@@ -1030,6 +1031,17 @@ export function createDiscordModelPickerFallbackSelect(
   params: DiscordModelPickerContext,
 ): StringSelectMenu {
   return new DiscordModelPickerFallbackSelect(params);
+}
+
+function chunkItems<T>(items: T[], size: number): T[][] {
+  if (size <= 0) {
+    return [items];
+  }
+  const rows: T[][] = [];
+  for (let index = 0; index < items.length; index += size) {
+    rows.push(items.slice(index, index + size));
+  }
+  return rows;
 }
 
 function buildDiscordCommandArgMenu(params: {

@@ -320,12 +320,9 @@ describe("Discord model picker rendering", () => {
       return parsed?.action === "provider";
     });
     expect(providerButtons).toHaveLength(Object.keys(entries).length);
-    expect(
-      allButtons.some((component) => {
-        const parsed = parseDiscordModelPickerCustomId(component.custom_id ?? "");
-        return parsed?.action === "nav";
-      }),
-    ).toBe(false);
+    expect(allButtons.some((component) => (component.custom_id ?? "").includes(":act=nav:"))).toBe(
+      false,
+    );
   });
 
   it("does not render navigation buttons even when provider count exceeds one page", () => {
@@ -350,12 +347,9 @@ describe("Discord model picker rendering", () => {
     expect(rows.length).toBeGreaterThan(0);
 
     const allButtons = rows.flatMap((row) => row.components ?? []);
-    expect(
-      allButtons.some((component) => {
-        const parsed = parseDiscordModelPickerCustomId(component.custom_id ?? "");
-        return parsed?.action === "nav";
-      }),
-    ).toBe(false);
+    expect(allButtons.some((component) => (component.custom_id ?? "").includes(":act=nav:"))).toBe(
+      false,
+    );
   });
 
   it("supports classic fallback rendering with content + action rows", () => {
