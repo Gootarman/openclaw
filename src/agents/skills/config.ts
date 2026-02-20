@@ -43,7 +43,8 @@ function normalizeAllowlist(input: unknown): string[] | undefined {
     return undefined;
   }
   const normalized = input.map((entry) => String(entry).trim()).filter(Boolean);
-  return normalized.length > 0 ? normalized : undefined;
+  // Return empty array to distinguish "explicitly empty" from "not set"
+  return normalized;
 }
 
 const BUNDLED_SOURCES = new Set(["openclaw-bundled"]);
@@ -57,8 +58,13 @@ export function resolveBundledAllowlist(config?: OpenClawConfig): string[] | und
 }
 
 export function isBundledSkillAllowed(entry: SkillEntry, allowlist?: string[]): boolean {
-  if (!allowlist || allowlist.length === 0) {
+  if (!allowlist) {
+    // undefined means "no filter" - allow all bundled skills
     return true;
+  }
+  if (allowlist.length === 0) {
+    // empty array means "block all" - reject all bundled skills
+    return false;
   }
   if (!isBundledSkill(entry)) {
     return true;
