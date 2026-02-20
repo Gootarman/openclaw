@@ -17,6 +17,9 @@ const ANTHROPIC_SONNET_TEMPLATE_MODEL_IDS = ["claude-sonnet-4-5", "claude-sonnet
 const ZAI_GLM5_MODEL_ID = "glm-5";
 const ZAI_GLM5_TEMPLATE_MODEL_IDS = ["glm-4.7"] as const;
 
+const GOOGLE_GEMINI_31_PRO_MODEL_ID = "gemini-3.1-pro";
+const GOOGLE_GEMINI_3_PRO_TEMPLATE_ID = "gemini-3-pro-preview";
+
 const ANTIGRAVITY_OPUS_46_MODEL_ID = "claude-opus-4-6";
 const ANTIGRAVITY_OPUS_46_DOT_MODEL_ID = "claude-opus-4.6";
 const ANTIGRAVITY_OPUS_TEMPLATE_MODEL_IDS = ["claude-opus-4-5", "claude-opus-4.5"] as const;
@@ -224,6 +227,43 @@ function resolveZaiGlm5ForwardCompatModel(
   } as Model<Api>);
 }
 
+function resolveGoogleGemini31ForwardCompatModel(
+  provider: string,
+  modelId: string,
+  modelRegistry: ModelRegistry,
+): Model<Api> | undefined {
+  const normalizedProvider = normalizeProviderId(provider);
+  if (
+    normalizedProvider !== "google" &&
+    normalizedProvider !== "google-vertex" &&
+    normalizedProvider !== "google-gemini-cli"
+  ) {
+    return undefined;
+  }
+
+  const trimmedModelId = modelId.trim();
+  const lower = trimmedModelId.toLowerCase();
+
+  // Check for gemini-3.1-pro variants
+  if (lower === "gemini-3.1-pro-preview" || lower.startsWith(GOOGLE_GEMINI_31_PRO_MODEL_ID)) {
+    const template = modelRegistry.find(
+      normalizedProvider,
+      GOOGLE_GEMINI_3_PRO_TEMPLATE_ID,
+    ) as Model<Api> | null;
+    if (template) {
+      return normalizeModelCompat({
+        ...template,
+        id: trimmedModelId,
+        name: trimmedModelId,
+        // Ensure 3.1 specific features if known, e.g. reasoning defaults?
+        // For now, cloning 3.0 Pro template is sufficient.
+      } as Model<Api>);
+    }
+  }
+
+  return undefined;
+}
+
 function resolveAntigravityOpus46ForwardCompatModel(
   provider: string,
   modelId: string,
@@ -288,6 +328,7 @@ export function resolveForwardCompatModel(
     resolveAnthropicOpus46ForwardCompatModel(provider, modelId, modelRegistry) ??
     resolveAnthropicSonnet46ForwardCompatModel(provider, modelId, modelRegistry) ??
     resolveZaiGlm5ForwardCompatModel(provider, modelId, modelRegistry) ??
+    resolveGoogleGemini31ForwardCompatModel(provider, modelId, modelRegistry) ??
     resolveAntigravityOpus46ForwardCompatModel(provider, modelId, modelRegistry)
   );
 }
